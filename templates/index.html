@@ -1,354 +1,90 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TRUSTLENS AI | Think Before You Trust</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-
-    <style>
-        .analyzer-menu {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px;
-            margin: 25px 0;
-        }
-
-        .analyzer-card {
-            display: block;
-            width: 100%;
-            padding: 22px 16px;
-            border: 1px solid #dce3ed;
-            border-radius: 14px;
-            background: #ffffff;
-            color: #172b4d;
-            text-align: left;
-            cursor: pointer;
-            transition: 0.2s ease;
-        }
-
-        .analyzer-card:hover {
-            border-color: #3478f6;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 18px rgba(35, 70, 120, 0.10);
-        }
-
-        .analyzer-card .card-icon {
-            display: block;
-            font-size: 30px;
-            margin-bottom: 10px;
-        }
-
-        .analyzer-card strong {
-            display: block;
-            font-size: 17px;
-            margin-bottom: 7px;
-        }
-
-        .analyzer-card small {
-            display: block;
-            color: #637083;
-            line-height: 1.5;
-        }
-
-        .analyzer-panel {
-            display: none;
-            margin-top: 20px;
-        }
-
-        .analyzer-panel.active {
-            display: block;
-        }
-
-        .back-button {
-            display: inline-block;
-            width: auto;
-            margin-bottom: 18px;
-            padding: 10px 16px;
-            background: #eaf0f8;
-            color: #17345c;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .report-text {
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-            line-height: 1.7;
-        }
-
-        .disclaimer {
-            font-size: 13px;
-            color: #637083;
-            line-height: 1.6;
-        }
-
-        @media (max-width: 600px) {
-            .analyzer-menu {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf5ff"><meta name="description" content="TrustLens AI helps you review suspicious messages, links and files before you act.">
+  <title>TRUSTLENS AI | Think Before You Trust</title>
+  {% if logo %}<link rel="icon" href="{{ url_for('static', filename='assets/trustlens-logo.png') }}">{% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
-
-<body>
-<div class="container">
-
-    <header>
-        <h1>🔐 TRUSTLENS AI</h1>
-        <h2>Think Before You Trust</h2>
-        <p>AI-assisted digital trust and risk analysis</p>
+<body data-page="{{ page }}" data-csrf="{{ csrf }}" data-user-language="{{ user.language if user else '' }}" data-signed-in="{{ '1' if user else '0' }}">
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-message" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3v-3a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></symbol>
+    <symbol id="icon-school" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5-10-5ZM6 11v5c3 3 9 3 12 0v-5M22 9v7"/></symbol>
+    <symbol id="icon-job" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></symbol>
+    <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/></symbol>
+    <symbol id="icon-scan" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4M4 12h16"/></symbol>
+    <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1"/><path d="m3 17 6-6 4 4 3-3 5 5"/></symbol>
+    <symbol id="icon-document" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8"/></symbol>
+    <symbol id="icon-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-7M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M13 16V7M18 16v-9"/></symbol>
+  </svg>
+  {% if page in ('login', 'register') %}
+  <div class="auth-shell">
+    <label class="auth-language" for="language-select"><span>Language</span><select id="language-select" aria-label="Language"><option value="en">English</option><option value="te">తెలుగు</option></select></label>
+    <section class="auth-panel" aria-labelledby="auth-title">
+      <div class="auth-brand">{% if logo %}<img src="{{ url_for('static', filename='assets/trustlens-logo.png') }}" alt="TrustLens AI logo">{% endif %}<strong>TRUSTLENS AI</strong></div>
+      <p class="auth-tagline">Think Before You Trust</p><p class="auth-subtitle">AI-powered multimodal fraud and risk analysis</p>
+      <h1 id="auth-title">{{ 'Create your account' if page == 'register' else 'Welcome back' }}</h1>
+      {% if auth_error %}<p class="error auth-error" role="alert">{{ auth_error }}</p>{% endif %}
+      <form method="post" id="auth-form">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="language" id="auth-language" value="en">
+        {% if page == 'register' %}<label for="name">Full name</label><input id="name" name="name" type="text" autocomplete="name" maxlength="80" required>{% endif %}
+        <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        <label for="password">Password</label><div class="password-field"><input id="password" name="password" type="password" autocomplete="{{ 'new-password' if page == 'register' else 'current-password' }}" {% if page == 'register' %}minlength="8"{% endif %} required><button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" data-target="password"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        {% if page == 'register' %}<small class="password-hint">At least 8 characters.</small><label for="confirm_password">Confirm password</label><div class="password-field"><input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required><button class="password-toggle" type="button" aria-label="Show confirm password" aria-pressed="false" data-target="confirm_password"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>{% endif %}
+        <button class="primary auth-submit" type="submit">{{ 'Create account' if page == 'register' else 'Sign in' }}</button>
+      </form>
+      <p class="auth-switch">{% if page == 'register' %}<a href="/login">Already have an account? Sign in</a>{% else %}<a href="/register">Don't have an account? Create account</a>{% endif %}</p>
+    </section>
+  </div>
+  {% else %}
+  <div class="site-wrap">
+    <header class="site-header">
+      <div class="header-tools"><label class="language-control" for="language-select"><span>Language</span><select id="language-select" aria-label="Language"><option value="en">English</option><option value="te">తెలుగు</option></select></label>{% if user %}<details class="account-menu"><summary><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg><span>{{ user.display_name }}</span></summary><div class="account-popover"><small>{{ user.email }}</small><a href="/history">My scan history</a><form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Sign out</button></form></div></details>{% endif %}</div>
+      <a class="brand" href="/dashboard" aria-label="TrustLens AI home">{% if logo %}<img src="{{ url_for('static', filename='assets/trustlens-logo.png') }}" alt="TrustLens AI logo">{% endif %}<span>TRUSTLENS AI</span></a>
+      <h1>Think Before You Trust</h1>
+      <p>AI-powered multimodal fraud and risk analysis</p>
     </header>
-
     <main>
-        <!-- ANALYZER SELECTION MENU -->
-        <section id="menu">
-            <h2>What would you like to analyze?</h2>
-            <p>Select one analyzer to get started.</p>
-
-            <div class="analyzer-menu">
-                <button type="button" class="analyzer-card"
-                        onclick="openAnalyzer('message')">
-                    <span class="card-icon">💬</span>
-                    <strong>Message Analyzer</strong>
-                    <small>Check suspicious SMS, emails and messages.</small>
-                </button>
-
-                <button type="button" class="analyzer-card"
-                        onclick="openAnalyzer('internship')">
-                    <span class="card-icon">🎓</span>
-                    <strong>Internship Offer Analyzer</strong>
-                    <small>Check internship offers and training requests.</small>
-                </button>
-
-                <button type="button" class="analyzer-card"
-                        onclick="openAnalyzer('job')">
-                    <span class="card-icon">💼</span>
-                    <strong>Job Offer Analyzer</strong>
-                    <small>Review job offers and recruitment messages.</small>
-                </button>
-
-                <button type="button" class="analyzer-card"
-                        onclick="openAnalyzer('url')">
-                    <span class="card-icon">🔗</span>
-                    <strong>URL Analyzer</strong>
-                    <small>Check website links for suspicious indicators.</small>
-                </button>
-            </div>
-        </section>
-
-        <!-- MESSAGE ANALYZER -->
-        <section id="panel-message" class="analyzer-panel">
-            <button type="button" class="back-button" onclick="showMenu()">
-                ← Back to analyzers
-            </button>
-
-            <h2>💬 Message Analyzer</h2>
-            <form method="POST" action="/">
-                <textarea name="message"
-                    placeholder="Paste a suspicious message or email..."
-                    required></textarea>
-                <button type="submit">Analyze Message</button>
-            </form>
-
-            {% if result %}
-            <section class="result">
-                <h2>Message Risk Report</h2>
-                <h1>{{ result }}</h1>
-                <h3>Rule-based Risk Score: {{ risk_score }}/100</h3>
-
-                <h3>Warning Signals</h3>
-                {% if warnings %}
-                    <ul>
-                    {% for warning in warnings %}
-                        <li>{{ warning }}</li>
-                    {% endfor %}
-                    </ul>
-                {% else %}
-                    <p>No matching warning signals detected.</p>
-                {% endif %}
-
-                <h3>Safe Action</h3>
-                <p>{{ safe_action }}</p>
-
-                <h3>🤖 Gemini AI Explanation</h3>
-                <div class="report-text">{{ ai_explanation }}</div>
-            </section>
-            {% endif %}
-        </section>
-
-        <!-- INTERNSHIP ANALYZER -->
-        <section id="panel-internship" class="analyzer-panel">
-            <button type="button" class="back-button" onclick="showMenu()">
-                ← Back to analyzers
-            </button>
-
-            <h2>🎓 Internship Offer Analyzer</h2>
-            <form method="POST" action="/internship">
-                <textarea name="internship"
-                    placeholder="Paste the internship offer..."
-                    required></textarea>
-                <button type="submit">Analyze Internship</button>
-            </form>
-
-            {% if internship_result %}
-            <section class="result">
-                <h2>Internship Risk Report</h2>
-                <h1>{{ internship_result }}</h1>
-                <h3>Rule-based Risk Score: {{ internship_score }}/100</h3>
-
-                <h3>Warning Signals</h3>
-                {% if internship_warnings %}
-                    <ul>
-                    {% for warning in internship_warnings %}
-                        <li>{{ warning }}</li>
-                    {% endfor %}
-                    </ul>
-                {% else %}
-                    <p>No matching warning signals detected.</p>
-                {% endif %}
-
-                <h3>Safe Action</h3>
-                <p>{{ internship_action }}</p>
-
-                <h3>🤖 Gemini AI Explanation</h3>
-                <div class="report-text">{{ internship_ai_explanation }}</div>
-            </section>
-            {% endif %}
-        </section>
-
-        <!-- JOB ANALYZER -->
-        <section id="panel-job" class="analyzer-panel">
-            <button type="button" class="back-button" onclick="showMenu()">
-                ← Back to analyzers
-            </button>
-
-            <h2>💼 Job Offer Analyzer</h2>
-            <form method="POST" action="/job">
-                <textarea name="job"
-                    placeholder="Paste the job offer..."
-                    required></textarea>
-                <button type="submit">Analyze Job Offer</button>
-            </form>
-
-            {% if job_result %}
-            <section class="result">
-                <h2>Job Risk Report</h2>
-                <h1>{{ job_result }}</h1>
-                <h3>Rule-based Risk Score: {{ job_score }}/100</h3>
-
-                <h3>Warning Signals</h3>
-                {% if job_warnings %}
-                    <ul>
-                    {% for warning in job_warnings %}
-                        <li>{{ warning }}</li>
-                    {% endfor %}
-                    </ul>
-                {% else %}
-                    <p>No matching warning signals detected.</p>
-                {% endif %}
-
-                <h3>Safe Action</h3>
-                <p>{{ job_action }}</p>
-
-                <h3>🤖 Gemini AI Explanation</h3>
-                <div class="report-text">{{ job_ai_explanation }}</div>
-            </section>
-            {% endif %}
-        </section>
-
-        <!-- URL ANALYZER -->
-        <section id="panel-url" class="analyzer-panel">
-            <button type="button" class="back-button" onclick="showMenu()">
-                ← Back to analyzers
-            </button>
-
-            <h2>🔗 URL Analyzer</h2>
-            <form method="POST" action="/url">
-                <input type="text" name="url"
-                    placeholder="Enter a website URL..."
-                    required>
-                <button type="submit">Analyze URL</button>
-            </form>
-
-            {% if url_result %}
-            <section class="result">
-                <h2>URL Risk Report</h2>
-                <h1>{{ url_result }}</h1>
-                <h3>Rule-based Risk Score: {{ url_score }}/100</h3>
-
-                <h3>Warning Signals</h3>
-                {% if url_warnings %}
-                    <ul>
-                    {% for warning in url_warnings %}
-                        <li>{{ warning }}</li>
-                    {% endfor %}
-                    </ul>
-                {% else %}
-                    <p>No matching URL warning signals detected.</p>
-                {% endif %}
-
-                <h3>Safe Action</h3>
-                <p>{{ url_action }}</p>
-
-                <h3>🤖 Gemini AI Explanation</h3>
-                <div class="report-text">{{ url_ai_explanation }}</div>
-            </section>
-            {% endif %}
-        </section>
+      {% if page == 'dashboard' %}
+      <section class="main-card home-card">
+        <h2>What would you like to analyze?</h2>
+        <p class="subheading">Select one analyzer to get started.</p>
+        <div class="analyzer-grid">
+          <a class="analyzer-card" href="/scanner"><span class="icon-box"><svg><use href="#icon-scan"/></svg></span><strong>Universal Smart Scanner</strong><small>Combine text, links and files in one investigation.</small></a>
+          <a class="analyzer-card" href="/message-scanner"><span class="icon-box"><svg><use href="#icon-message"/></svg></span><strong>Message Analyzer</strong><small>Check suspicious SMS, emails and messages.</small></a>
+          <a class="analyzer-card" href="/job-scanner"><span class="icon-box"><svg><use href="#icon-job"/></svg></span><strong>Job & Internship Analyzer</strong><small>Review recruitment offers and payment requests.</small></a>
+          <a class="analyzer-card" href="/url-scanner"><span class="icon-box"><svg><use href="#icon-link"/></svg></span><strong>Website & URL Analyzer</strong><small>Inspect suspicious website addresses safely.</small></a>
+          <a class="analyzer-card" href="/image-forensics"><span class="icon-box"><svg><use href="#icon-image"/></svg></span><strong>Image Forensics</strong><small>Inspect images, screenshots, text and QR codes.</small></a>
+          <a class="analyzer-card" href="/document-forensics"><span class="icon-box"><svg><use href="#icon-document"/></svg></span><strong>Document Forensics</strong><small>Review PDF, DOCX and TXT evidence.</small></a>
+        </div>
+        <div class="secondary-links"><a href="/history"><svg><use href="#icon-history"/></svg> Scan History & Reports</a><a href="/model-performance"><svg><use href="#icon-chart"/></svg> Model Performance</a></div>
+      </section>
+      <section class="main-card overview"><div class="section-line"><h2>Your scan overview</h2><a href="/history">View history →</a></div><div class="metrics"><div><small>Total scans</small><strong id="total">0</strong></div><div><small>High risk</small><strong id="high">0</strong></div><div><small>Medium risk</small><strong id="medium">0</strong></div><div><small>Needs verification</small><strong id="verification">0</strong></div><div><small>Low risk</small><strong id="low">0</strong></div><div><small>Inconclusive</small><strong id="inconclusive">0</strong></div></div><div id="recent" class="recent">No scans yet. Choose an analyzer above to begin.</div></section>
+      {% elif page == 'history' %}
+      <section class="main-card"><a class="back" href="/dashboard">← Back to analyzers</a><h2>Scan History & Reports</h2><p class="subheading">Your recent scans and downloadable reports.</p><form id="history-filter" class="filters"><label>Search<input name="q" type="search" placeholder="Category or summary"></label><label>Risk<select name="risk"><option value="">All</option><option value="High Risk">High Risk</option><option value="Medium Risk">Medium Risk</option><option value="Needs Verification">Needs Verification</option><option value="Low Risk">Low Risk</option><option value="Inconclusive">Inconclusive</option></select></label><label>Sort<select name="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="risk">Highest score</option></select></label><button type="submit">Filter</button></form><div id="history-list">Loading scans…</div><div class="pager"><button id="prev" type="button">Previous</button><span id="page-label"></span><button id="next" type="button">Next</button></div></section>
+      {% elif page == 'model-performance' %}
+      <section class="main-card"><a class="back" href="/dashboard">← Back to analyzers</a><h2>Model Performance</h2><p class="subheading">Measured results for the SMS spam classifier. These do not measure overall fraud detection.</p><div id="models">Loading model status…</div></section>
+      {% else %}
+      <section class="main-card scanner-card">
+        <a class="back" href="/dashboard">← Back to analyzers</a>
+        <h2 id="scan-title"></h2><p id="scan-description" class="subheading"></p>
+        <form id="scan-form" enctype="multipart/form-data">
+          <input type="hidden" name="category" id="category">
+          <div id="job-mode-wrap" hidden><label for="job-mode">Offer type (optional)</label><select id="job-mode"><option value="recruitment">Detect automatically</option><option value="job">Job offer</option><option value="internship">Internship offer</option></select></div>
+          <label for="content" id="content-label">Text or URL</label><textarea id="content" name="content" rows="7" maxlength="20000" placeholder="Paste the content you want to analyze"></textarea>
+          <label for="files" id="file-label">Upload evidence</label><div class="dropzone" id="dropzone"><input id="files" name="files" type="file" multiple><span>Choose files or drop them here</span><small>PNG, JPEG, WebP, PDF, DOCX, TXT · up to 12 MB each</small></div><div id="file-preview" class="file-preview"></div>
+          {% if page == 'scanner' %}<div class="extra-head"><h3>Related evidence</h3><button id="add-evidence" class="text-button" type="button">+ Add text</button></div><div id="extra-inputs"></div>{% endif %}
+          <div class="form-actions"><button id="submit" class="primary" type="submit">Analyze</button>{% if logo %}<img id="loading-logo" src="{{ url_for('static', filename='assets/trustlens-logo.png') }}" alt="" hidden>{% endif %}<span id="busy" role="status"></span></div>
+        </form>
+      </section>
+      <section id="result" class="main-card report" hidden aria-live="polite"></section>
+      {% endif %}
     </main>
-
-    <footer>
-        <p>TRUSTLENS AI • Think Before You Trust</p>
-        <p class="disclaimer">
-            AI-assisted results are advisory. They do not prove that content
-            is genuine or fraudulent. Verify important claims independently.
-        </p>
-    </footer>
-</div>
-
-<script>
-    function openAnalyzer(name) {
-        document.getElementById("menu").style.display = "none";
-
-        document.querySelectorAll(".analyzer-panel").forEach(function(panel) {
-            panel.classList.remove("active");
-        });
-
-        const selected = document.getElementById("panel-" + name);
-
-        if (selected) {
-            selected.classList.add("active");
-        }
-
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function showMenu() {
-        document.getElementById("menu").style.display = "block";
-
-        document.querySelectorAll(".analyzer-panel").forEach(function(panel) {
-            panel.classList.remove("active");
-        });
-
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    // After a form submission, reopen the analyzer that produced the report.
-    document.addEventListener("DOMContentLoaded", function() {
-        {% if result %}
-            openAnalyzer("message");
-        {% elif internship_result %}
-            openAnalyzer("internship");
-        {% elif job_result %}
-            openAnalyzer("job");
-        {% elif url_result %}
-            openAnalyzer("url");
-        {% endif %}
-    });
-</script>
-
+    <footer><p>TRUSTLENS AI · Think Before You Trust</p><small>AI-assisted results are advisory. They do not prove that content is genuine or fraudulent. Verify important claims independently.</small><small>Indian Cyber Fraud Helpline: 1930 · <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">Official reporting portal</a></small></footer>
+  </div>
+  {% endif %}
 </body>
 </html>

@@ -1,0 +1,7 @@
+# Deployment
+
+`Dockerfile` installs Python dependencies and Tesseract, then runs one Gunicorn worker. `render.yaml` configures a free Docker web service and `/health` check. The health check verifies database connectivity. Set `DATABASE_URL` to the pooled Neon PostgreSQL URL, `GEMINI_API_KEY` for Gemini explanations, a stable `SECRET_KEY`, and `COOKIE_SECURE=1` in the existing Render service's Environment settings before deploying. The application requires PostgreSQL on Render and refuses to use ephemeral SQLite there. Neon connections require verified TLS and channel binding.
+
+The local `.env` can supply `DATABASE_URL` for development; an exported environment variable takes precedence. Without one, local SQLite remains available. Back up and migrate with `python migrate_neon.py` before deployment; the script verifies every migrated field and is safe to rerun. Backups stay in ignored `data/backups/`. Do not commit `.env`, `DATABASE_URL.txt`, database files, or browser profiles.
+
+Render Free has an ephemeral filesystem; [Render documents this behavior](https://render.com/docs/free). The database therefore lives in Neon rather than in the container. Keep the existing Render service and its environment secrets; do not create a new service or regenerate `SECRET_KEY` after accounts are in use. The bundled image model loads locally and does not download weights at runtime. Its measured Windows peak was about 399 MiB for one scan; verify actual Render memory and latency after deployment.
